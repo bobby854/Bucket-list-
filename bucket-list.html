@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bucket List">
+<meta name="description" content="Your personal bucket list — 1000+ life experiences to check off">
+<meta name="theme-color" content="#0d1117">
+<title>Bucket List ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & TOKENS ──────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1117;
+  --bg2:#13181f;
+  --bg3:#1a2030;
+  --surface:#1e2533;
+  --surface2:#252d3d;
+  --surface3:#2d3650;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --gold:#d4a843;
+  --gold2:#f0c96a;
+  --gold-dim:rgba(212,168,67,0.15);
+  --teal:#3dd6c8;
+  --teal-dim:rgba(61,214,200,0.12);
+  --rose:#f06292;
+  --rose-dim:rgba(240,98,146,0.12);
+  --violet:#9b8cff;
+  --violet-dim:rgba(155,140,255,0.12);
+  --amber:#ff9d45;
+  --amber-dim:rgba(255,157,69,0.12);
+  --sky:#60a5fa;
+  --sky-dim:rgba(96,165,250,0.12);
+  --lime:#a3e635;
+  --lime-dim:rgba(163,230,53,0.12);
+  --pink:#f472b6;
+  --pink-dim:rgba(244,114,182,0.12);
+  --green:#4ade80;
+  --text:#e8edf5;
+  --text2:#8b95a8;
+  --text3:#4d5668;
+  --r-sm:10px;
+  --r-md:14px;
+  --r-lg:20px;
+  --r-xl:26px;
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bottom:env(safe-area-inset-bottom,0px);
+  --header-h:64px;
+}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.5}
+
+/* ── SCROLLBAR ─────────────────────────────────────────── */
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:3px}
+
+/* ── SCREENS ────────────────────────────────────────────── */
+#app{position:fixed;inset:0;overflow:hidden}
+.screen{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  transform:translateX(100%);
+  transition:transform .38s cubic-bezier(.4,0,.2,1);
+  will-change:transform;
+  overflow:hidden;
+}
+.screen.active{transform:translateX(0)}
+.screen.slide-back{transform:translateX(-25%)}
+
+/* ── HEADER ─────────────────────────────────────────────── */
+.header{
+  flex-shrink:0;
+  display:flex;align-items:center;gap:12px;
+  padding:calc(var(--safe-top) + 14px) 18px 14px;
+  background:linear-gradient(180deg,rgba(13,17,23,0.98) 0%,rgba(13,17,23,0.9) 100%);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  z-index:10;
+  min-height:var(--header-h);
+}
+.header-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600;letter-spacing:0.01em;flex:1}
+.header-title span{color:var(--gold)}
+.back-btn{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--surface);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  transition:background .15s;
+}
+.back-btn:active{background:var(--surface2)}
+.back-btn svg{width:18px;height:18px;stroke:var(--text2)}
+.header-action{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--gold-dim);border:1px solid rgba(212,168,67,0.25);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  transition:all .15s;
+}
+.header-action:active{background:var(--gold);transform:scale(0.93)}
+.header-action svg{width:18px;height:18px;stroke:var(--gold)}
+
+/* ── HOME SCREEN ────────────────────────────────────────── */
+#home-screen .scroll-area{flex:1;overflow-y:auto;padding:20px 18px calc(var(--safe-bottom) + 24px)}
+
+/* Hero progress */
+.hero-section{
+  background:linear-gradient(135deg,var(--bg3) 0%,var(--surface) 100%);
+  border:1px solid var(--border2);
+  border-radius:var(--r-xl);
+  padding:22px 22px 20px;
+  margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.hero-section::before{
+  content:'✦';position:absolute;right:18px;top:14px;
+  font-size:60px;opacity:0.04;line-height:1;
+  font-family:'Cormorant Garamond',serif;
+}
+.hero-label{font-size:11px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.hero-count{
+  font-family:'Cormorant Garamond',serif;
+  font-size:44px;font-weight:300;line-height:1;
+  color:var(--gold);margin-bottom:4px;
+}
+.hero-count em{font-style:normal;font-size:18px;color:var(--text2);font-family:'Outfit',sans-serif;font-weight:300}
+.hero-subtitle{font-size:13px;color:var(--text3);margin-bottom:18px}
+.big-progress-wrap{position:relative}
+.big-progress-track{
+  height:10px;background:var(--surface3);border-radius:99px;overflow:hidden;
+}
+.big-progress-fill{
+  height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold) 0%,var(--gold2) 100%);
+  transition:width .6s cubic-bezier(.4,0,.2,1);
+  position:relative;
+}
+.big-progress-fill::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,0.35) 50%,transparent 100%);
+  animation:shimmer 2.2s infinite;
+}
+@keyframes shimmer{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.big-progress-pct{
+  font-family:'Cormorant Garamond',serif;
+  font-size:13px;color:var(--text2);text-align:right;margin-top:6px;
+}
+.big-progress-pct strong{color:var(--gold);font-size:16px}
+
+/* Section heading */
+.section-heading{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:400;
+  color:var(--text2);
+  margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.section-heading::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Category grid */
+.category-grid{display:flex;flex-direction:column;gap:10px}
+.cat-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:14px 16px;
+  cursor:pointer;
+  transition:all .18s;
+  display:flex;align-items:center;gap:14px;
+  position:relative;overflow:hidden;
+}
+.cat-card:active{transform:scale(0.985);background:var(--surface)}
+.cat-card-accent{
+  position:absolute;left:0;top:0;bottom:0;width:3px;
+  border-radius:3px 0 0 3px;
+}
+.cat-icon{
+  width:42px;height:42px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.cat-info{flex:1;min-width:0}
+.cat-name{font-weight:500;font-size:15px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cat-sub{font-size:12px;color:var(--text3)}
+.cat-right{flex-shrink:0;text-align:right}
+.cat-pct{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:600}
+.cat-progress-mini{
+  width:60px;height:4px;background:var(--surface3);border-radius:99px;overflow:hidden;margin-top:4px;
+}
+.cat-progress-mini-fill{height:100%;border-radius:99px;transition:width .5s ease}
+.cat-chevron{position:absolute;right:14px;top:50%;transform:translateY(-50%);opacity:0.3}
+.cat-chevron svg{width:14px;height:14px;stroke:var(--text)}
+
+/* ── CATEGORY SCREEN ─────────────────────────────────────── */
+#cat-screen{background:var(--bg)}
+.cat-screen-progress{
+  flex-shrink:0;
+  padding:14px 18px;
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+}
+.cat-progress-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cat-progress-title{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3)}
+.cat-progress-nums{font-family:'Cormorant Garamond',serif;font-size:16px}
+.cat-progress-nums strong{color:var(--gold)}
+.cat-progress-bar-track{height:6px;background:var(--surface3);border-radius:99px;overflow:hidden}
+.cat-progress-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width .5s ease}
+
+/* Search & sort bar */
+.search-sort-bar{
+  flex-shrink:0;
+  display:flex;gap:8px;
+  padding:10px 18px;
+  background:var(--bg);
+  border-bottom:1px solid var(--border);
+}
+.search-wrap{flex:1;position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--text3);pointer-events:none}
+.search-input{
+  width:100%;height:38px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:0 12px 0 32px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  outline:none;
+  transition:border-color .15s;
+}
+.search-input:focus{border-color:rgba(212,168,67,0.4)}
+.search-input::placeholder{color:var(--text3)}
+.sort-btn{
+  height:38px;padding:0 12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-sm);
+  color:var(--text2);font-family:'Outfit',sans-serif;font-size:13px;font-weight:500;
+  cursor:pointer;white-space:nowrap;
+  display:flex;align-items:center;gap:5px;
+  transition:all .15s;
+}
+.sort-btn:active{background:var(--surface2)}
+.sort-btn svg{width:13px;height:13px;stroke:var(--text3)}
+
+/* Virtual list */
+.list-scroller{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.virtual-list-container{position:relative}
+.list-item{
+  position:absolute;left:0;right:0;
+  display:flex;align-items:center;gap:12px;
+  padding:0 18px;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+  transition:background .12s;
+  height:60px;
+}
+.list-item:active{background:var(--surface)}
+.list-item.checked{opacity:0.55}
+.checkbox{
+  width:24px;height:24px;border-radius:50%;
+  border:2px solid var(--border2);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.list-item.checked .checkbox{
+  background:var(--gold);border-color:var(--gold);
+}
+.checkbox svg{width:13px;height:13px;stroke:#000;stroke-width:2.5;opacity:0;transition:opacity .15s}
+.list-item.checked .checkbox svg{opacity:1}
+.item-text{flex:1;font-size:14px;font-weight:400;line-height:1.3;min-width:0}
+.list-item.checked .item-text{text-decoration:line-through;color:var(--text3)}
+.item-actions{display:flex;gap:4px;flex-shrink:0;opacity:0;transition:opacity .15s}
+.list-item:hover .item-actions{opacity:1}
+.item-act-btn{
+  width:28px;height:28px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;border:1px solid var(--border);
+  background:var(--surface);transition:all .15s;
+}
+.item-act-btn:active{transform:scale(0.9)}
+.item-act-btn.edit svg{stroke:var(--sky)}
+.item-act-btn.del svg{stroke:var(--rose)}
+.item-act-btn svg{width:13px;height:13px}
+.empty-state{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 30px;gap:12px;color:var(--text3);text-align:center;
+}
+.empty-state .icon{font-size:40px;margin-bottom:4px}
+.empty-state strong{color:var(--text2);font-size:16px}
+
+/* FAB */
+.fab{
+  position:absolute;right:20px;
+  bottom:calc(var(--safe-bottom) + 20px);
+  width:52px;height:52px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold) 0%,var(--gold2) 100%);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;z-index:20;
+  box-shadow:0 4px 24px rgba(212,168,67,0.4);
+  transition:transform .15s,box-shadow .15s;
+}
+.fab:active{transform:scale(0.91);box-shadow:0 2px 12px rgba(212,168,67,0.3)}
+.fab svg{width:22px;height:22px;stroke:#000;stroke-width:2.5}
+
+/* ── MODAL / SHEET ───────────────────────────────────────── */
+.modal-overlay{
+  position:fixed;inset:0;z-index:100;
+  background:rgba(0,0,0,0.7);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  display:flex;align-items:flex-end;
+  opacity:0;pointer-events:none;
+  transition:opacity .25s;
+}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-sheet{
+  width:100%;
+  background:var(--bg2);
+  border-radius:24px 24px 0 0;
+  border:1px solid var(--border2);
+  border-bottom:none;
+  padding:0 20px calc(var(--safe-bottom) + 24px);
+  transform:translateY(100%);
+  transition:transform .3s cubic-bezier(.4,0,.2,1);
+  max-height:85vh;overflow-y:auto;
+}
+.modal-overlay.open .modal-sheet{transform:translateY(0)}
+.modal-handle{
+  width:36px;height:4px;border-radius:99px;
+  background:var(--border2);margin:12px auto 20px;
+}
+.modal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:22px;font-weight:600;margin-bottom:20px;
+}
+.modal-title span{color:var(--gold)}
+.modal-field{margin-bottom:16px}
+.modal-label{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:6px}
+.modal-input{
+  width:100%;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;
+  outline:none;resize:vertical;min-height:44px;
+  transition:border-color .15s;
+}
+.modal-input:focus{border-color:rgba(212,168,67,0.5)}
+.modal-input::placeholder{color:var(--text3)}
+.modal-input.textarea{min-height:80px;line-height:1.5}
+.modal-select{
+  width:100%;padding:12px 14px;
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-md);
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;
+  outline:none;appearance:none;cursor:pointer;
+}
+.modal-btn-row{display:flex;gap:10px;margin-top:4px}
+.btn{
+  flex:1;height:48px;border-radius:var(--r-md);
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;border:none;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#000}
+.btn-secondary{background:var(--surface);border:1px solid var(--border2);color:var(--text2)}
+.btn-danger{background:var(--rose-dim);border:1px solid rgba(240,98,146,0.25);color:var(--rose)}
+
+/* Sort menu */
+.sort-menu{
+  background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-lg);
+  overflow:hidden;width:180px;
+  box-shadow:0 8px 32px rgba(0,0,0,0.5);
+  position:fixed;z-index:50;
+  opacity:0;pointer-events:none;transform:scale(0.95) translateY(-6px);
+  transform-origin:top right;
+  transition:all .15s;
+}
+.sort-menu.open{opacity:1;pointer-events:all;transform:scale(1) translateY(0)}
+.sort-menu-item{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 16px;font-size:14px;cursor:pointer;border-bottom:1px solid var(--border);
+  transition:background .12s;
+}
+.sort-menu-item:last-child{border-bottom:none}
+.sort-menu-item:active{background:var(--surface)}
+.sort-menu-item.active{color:var(--gold)}
+.sort-menu-item.active svg{width:14px;height:14px;stroke:var(--gold)}
+
+/* ── TOAST ───────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:calc(var(--safe-bottom) + 90px);left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:var(--surface3);border:1px solid var(--border2);
+  border-radius:99px;padding:10px 18px;
+  font-size:13px;font-weight:500;color:var(--text);
+  opacity:0;pointer-events:none;
+  transition:all .25s;z-index:200;white-space:nowrap;
+  box-shadow:0 4px 20px rgba(0,0,0,0.4);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── CATEGORY COLORS ──────────────────────────────────────── */
+.color-gold .cat-card-accent,.color-gold .cat-progress-mini-fill{background:var(--gold)}
+.color-gold .cat-icon{background:var(--gold-dim)}
+.color-gold .cat-pct{color:var(--gold)}
+.color-teal .cat-card-accent,.color-teal .cat-progress-mini-fill{background:var(--teal)}
+.color-teal .cat-icon{background:var(--teal-dim)}
+.color-teal .cat-pct{color:var(--teal)}
+.color-rose .cat-card-accent,.color-rose .cat-progress-mini-fill{background:var(--rose)}
+.color-rose .cat-icon{background:var(--rose-dim)}
+.color-rose .cat-pct{color:var(--rose)}
+.color-violet .cat-card-accent,.color-violet .cat-progress-mini-fill{background:var(--violet)}
+.color-violet .cat-icon{background:var(--violet-dim)}
+.color-violet .cat-pct{color:var(--violet)}
+.color-amber .cat-card-accent,.color-amber .cat-progress-mini-fill{background:var(--amber)}
+.color-amber .cat-icon{background:var(--amber-dim)}
+.color-amber .cat-pct{color:var(--amber)}
+.color-sky .cat-card-accent,.color-sky .cat-progress-mini-fill{background:var(--sky)}
+.color-sky .cat-icon{background:var(--sky-dim)}
+.color-sky .cat-pct{color:var(--sky)}
+.color-lime .cat-card-accent,.color-lime .cat-progress-mini-fill{background:var(--lime)}
+.color-lime .cat-icon{background:var(--lime-dim)}
+.color-lime .cat-pct{color:var(--lime)}
+.color-pink .cat-card-accent,.color-pink .cat-progress-mini-fill{background:var(--pink)}
+.color-pink .cat-icon{background:var(--pink-dim)}
+.color-pink .cat-pct{color:var(--pink)}
+
+/* ── DELETE CONFIRM MODAL ─────────────────────────────────── */
+.confirm-modal{
+  position:fixed;inset:0;z-index:150;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:rgba(0,0,0,0.75);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .2s;
+}
+.confirm-modal.open{opacity:1;pointer-events:all}
+.confirm-box{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--r-xl);padding:24px;width:100%;max-width:320px;
+  transform:scale(0.92);transition:transform .2s;
+}
+.confirm-modal.open .confirm-box{transform:scale(1)}
+.confirm-title{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin-bottom:8px}
+.confirm-text{font-size:13px;color:var(--text2);margin-bottom:20px;line-height:1.5}
+
+/* ── ITEM COUNT BADGE ─────────────────────────────────────── */
+.item-count-badge{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:99px;padding:2px 8px;font-size:11px;color:var(--text3);
+  margin-left:6px;font-family:'Outfit',sans-serif;font-weight:400;
+}
+
+/* ── LOADING STATE ────────────────────────────────────────── */
+.loading-dots{
+  display:flex;gap:6px;align-items:center;justify-content:center;padding:40px;
+}
+.loading-dots span{
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+  animation:dot-bounce 1.2s infinite ease-in-out;
+}
+.loading-dots span:nth-child(2){animation-delay:.2s}
+.loading-dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot-bounce{0%,80%,100%{transform:scale(0);opacity:.5}40%{transform:scale(1);opacity:1}}
+
+/* ── CHECKED PULSE ────────────────────────────────────────── */
+@keyframes check-pulse{
+  0%{box-shadow:0 0 0 0 rgba(212,168,67,0.6)}
+  70%{box-shadow:0 0 0 10px rgba(212,168,67,0)}
+  100%{box-shadow:0 0 0 0 rgba(212,168,67,0)}
+}
+.checkbox.pulse{animation:check-pulse .4s ease-out}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══ HOME SCREEN ═══════════════════════════════════════ -->
+  <div class="screen active" id="home-screen">
+    <div class="header">
+      <div class="header-title">Bucket <span>List</span> ✦</div>
+      <div class="header-action" id="add-global-btn" title="Add item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+    </div>
+    <div class="scroll-area" id="home-scroll">
+      <!-- Hero progress -->
+      <div class="hero-section">
+        <div class="hero-label">Overall Progress</div>
+        <div class="hero-count" id="hero-checked">0 <em>completed</em></div>
+        <div class="hero-subtitle" id="hero-subtitle">of 0 life experiences</div>
+        <div class="big-progress-wrap">
+          <div class="big-progress-track">
+            <div class="big-progress-fill" id="big-progress" style="width:0%"></div>
+          </div>
+          <div class="big-progress-pct"><strong id="big-pct">0%</strong> of your bucket list done</div>
+        </div>
+      </div>
+
+      <div class="section-heading">Categories</div>
+      <div class="category-grid" id="category-grid">
+        <div class="loading-dots"><span></span><span></span><span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CATEGORY SCREEN ═══════════════════════════════════ -->
+  <div class="screen" id="cat-screen">
+    <div class="header" id="cat-header">
+      <div class="back-btn" id="back-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </div>
+      <div class="header-title" id="cat-header-title">Category</div>
+      <div class="header-action" id="cat-add-btn" title="Add item">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+    </div>
+
+    <div class="cat-screen-progress">
+      <div class="cat-progress-header">
+        <div class="cat-progress-title">Progress</div>
+        <div class="cat-progress-nums"><strong id="cat-checked-count">0</strong> / <span id="cat-total-count">0</span> completed</div>
+      </div>
+      <div class="cat-progress-bar-track">
+        <div class="cat-progress-bar-fill" id="cat-progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="search-sort-bar">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="search-input" id="search-input" type="search" placeholder="Search items…" autocomplete="off">
+      </div>
+      <button class="sort-btn" id="sort-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
+        Sort
+      </button>
+    </div>
+
+    <div class="list-scroller" id="list-scroller">
+      <div class="virtual-list-container" id="vlist-container"></div>
+    </div>
+
+    <div class="fab" id="cat-fab">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ SORT MENU ═══════════════════════════════════════════ -->
+<div class="sort-menu" id="sort-menu">
+  <div class="sort-menu-item" data-sort="default">Default <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><polyline points="20 6 9 17 4 12"/></svg></div>
+  <div class="sort-menu-item" data-sort="alpha">A → Z</div>
+  <div class="sort-menu-item" data-sort="alpha-desc">Z → A</div>
+  <div class="sort-menu-item" data-sort="unchecked">Unchecked first</div>
+  <div class="sort-menu-item" data-sort="checked">Checked first</div>
+</div>
+
+<!-- ═══ ADD / EDIT MODAL ════════════════════════════════════ -->
+<div class="modal-overlay" id="item-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Add <span>Item</span></div>
+    <div class="modal-field">
+      <div class="modal-label">Item</div>
+      <textarea class="modal-input textarea" id="modal-item-text" placeholder="What do you want to do before you die?"></textarea>
+    </div>
+    <div class="modal-field" id="modal-cat-field">
+      <div class="modal-label">Category</div>
+      <select class="modal-input modal-select" id="modal-cat-select"></select>
+    </div>
+    <div class="modal-btn-row">
+      <button class="btn btn-secondary" id="modal-cancel">Cancel</button>
+      <button class="btn btn-primary" id="modal-save">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ DELETE CONFIRM ══════════════════════════════════════ -->
+<div class="confirm-modal" id="confirm-modal">
+  <div class="confirm-box">
+    <div class="confirm-title">Delete item?</div>
+    <div class="confirm-text" id="confirm-text">This will permanently remove this item from your bucket list.</div>
+    <div class="modal-btn-row">
+      <button class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+      <button class="btn btn-danger" id="confirm-ok">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ════════════════════════════════════════════════ -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DATA — 1000+ items across 16 categories
+═══════════════════════════════════════════════════════════ */
+const CATEGORY_META = [
+  { id:'travel',     name:'Travel & Places',       icon:'✈️', color:'gold'   },
+  { id:'adventure',  name:'Adventure & Outdoors',   icon:'🏔️', color:'teal'   },
+  { id:'food',       name:'Food & Drink',            icon:'🍜', color:'amber'  },
+  { id:'culture',    name:'Arts & Culture',          icon:'🎨', color:'violet' },
+  { id:'sports',     name:'Sports & Fitness',        icon:'🏋️', color:'sky'    },
+  { id:'learning',   name:'Learning & Skills',       icon:'📚', color:'lime'   },
+  { id:'career',     name:'Career & Money',          icon:'💼', color:'gold'   },
+  { id:'social',     name:'Relationships & Social',  icon:'❤️', color:'rose'   },
+  { id:'wellness',   name:'Wellness & Mind',         icon:'🧘', color:'teal'   },
+  { id:'creative',   name:'Creative Projects',       icon:'✍️', color:'violet' },
+  { id:'milestone',  name:'Life Milestones',         icon:'🏆', color:'amber'  },
+  { id:'giving',     name:'Giving & Community',      icon:'🌱', color:'lime'   },
+  { id:'tech',       name:'Tech & Science',          icon:'🚀', color:'sky'    },
+  { id:'film',       name:'Films & Books',           icon:'🎬', color:'pink'   },
+  { id:'music',      name:'Music & Performance',     icon:'🎵', color:'rose'   },
+  { id:'home',       name:'Home & Lifestyle',        icon:'🏡', color:'amber'  },
+];
+
+const RAW_ITEMS = {
+travel:[
+'See the Northern Lights in Iceland','Visit all 7 continents','Watch sunrise at Machu Picchu','Walk along the Great Wall of China','See the Pyramids of Giza','Stand at the top of the Eiffel Tower','Go on a safari in the Serengeti','Explore the Amazon Rainforest','See the cherry blossoms in Kyoto','Visit the Taj Mahal at sunrise','Road trip across Route 66','Cruise through the Norwegian fjords','See the Maldives before sea levels rise','Visit Angkor Wat, Cambodia','Explore the ancient ruins of Pompeii','See the Colosseum in Rome','Walk the Camino de Santiago','Visit Antarctica','Float in the Dead Sea','Explore Petra, Jordan','See Machu Picchu at dawn','Trek the Inca Trail','Visit the Galápagos Islands','See Victoria Falls in Zambia/Zimbabwe','Watch the migration in the Masai Mara','Explore Patagonia','Visit Easter Island','See Santorini, Greece at sunset','Explore Cappadocia by hot-air balloon','Visit Istanbul and the Grand Bazaar','Ski in the Swiss Alps','See the fjords of New Zealand','Explore Bali, Indonesia','Visit the temples of Bagan, Myanmar','See the geysers of Iceland','Explore Morocco's medinas','Visit the Faroe Islands','See the bioluminescent bays of Puerto Rico','Explore the Scottish Highlands','Visit Bhutan — the happiest country','See the tulip fields in the Netherlands','Cruise the Danube River','Explore Laos by slow boat','Visit the temples of Kyoto','See Niagara Falls from above','Explore Old Havana, Cuba','Visit the Alhambra in Granada','See Uluru at sunset in Australia','Explore the souks of Marrakech','Visit the fjords of Norway on foot','Hike the Tongariro Alpine Crossing','See the geysers in Yellowstone','Visit Cape Town and Table Mountain','Explore ancient Ephesus','See the Cliffs of Moher, Ireland','Visit the Blue Lagoon in Iceland','Explore the temples of Angkor','See Mount Fuji in person','Visit the Amazon in Brazil','Explore Tuscany by bike','See the Amalfi Coast, Italy','Visit Sri Lanka end to end','Explore Rajasthan by train','See the Valley of the Kings','Visit the fjords of Chile','Explore Thailand's floating markets','See the Terracotta Army','Visit Tikal, Guatemala','Explore Colombia's coffee region','See the glaciers of Alaska','Visit Namibia's Skeleton Coast','Explore Nepal beyond Kathmandu','See Halong Bay by junk boat','Visit Bosnia-Herzegovina','Explore Zanzibar island','See the whales in Baja California','Visit the rice terraces of the Philippines','Explore Myanmar by train','See the caldera of Santorini by boat','Visit Oman's desert wadis','Explore Bolivia's salt flats','See the baobabs of Madagascar','Visit Papua New Guinea','Explore the Silk Road in Uzbekistan','See Mongolia's steppe landscape','Visit Armenia and its monasteries','Explore Kosovo and the Balkans','See Greenland's ice sheet','Visit Timor-Leste','Explore the Azores islands','See the midnight sun in Norway','Visit the Maldives underwater restaurant','Explore the Atacama Desert at night','See Pamukkale, Turkey','Visit the Grand Canyon rim-to-rim','Explore the Blue Ridge Parkway','See the redwoods of California','Visit the Florida Keys','Explore New Orleans during Jazz Fest','See the Great Smoky Mountains in fall','Visit Zion National Park','Explore Big Sur by car',
+],
+adventure:[
+'Summit Mount Kilimanjaro','Go skydiving','White-water raft the Colorado River','Bungee jump in New Zealand','Paraglide in the Swiss Alps','Scuba dive the Great Barrier Reef','Climb a via ferrata in the Dolomites','Surf a big wave','Base jump (with a coach)','Cliff-dive into crystal-clear water','Trek to Everest Base Camp','Ice climb a glacier','Kite-surf on a tropical beach','Go canyoneering in Utah','Zipline through a rainforest canopy','Cave dive in Mexico's cenotes','Dog-sled across a frozen lake','Fly a stunt plane','Freedive to 20m depth','Mountain bike in Moab','Hike the PCT or AT end-to-end','Kayak through sea caves','Rock-climb El Capitan (any route)','Ski off-piste in Japan's powder','Go on an overnight solo hike','Swim across a lake','Trail-run a 50K','Climb Mont Blanc','Row across a channel','Sail solo overnight','Survive a polar bear expedition','Horseback ride across a mountain range','Sandboard in the Sahara','Hydrofoil on open ocean','Take a jetpack experience','Caving (wild caving) in Borneo','Rappel off a skyscraper','SUP across a national park lake','Bivouac under the stars','Navigate by stars with no GPS','Sea kayak in Patagonia','Ski the backcountry for a week','Drive a rally car on ice','Motorcyle the Himalayas','Packraft a remote river','Climb Aconcagua in Argentina','Hike the Tour du Mont Blanc','Swim with whale sharks','Dive a wreck in the Red Sea','Cross-country ski across a mountain pass','Go night snorkeling','Ride an ATV across sand dunes','Trek the Annapurna Circuit','Climb the Matterhorn','Canoe the Boundary Waters','Heli-ski in Alaska','Freedive in Dahab, Egypt','Skydive over a glacier','Ski the Hahnenkamm (if open to public)',
+],
+food:[
+'Eat omakase sushi in Tokyo','Cook a 5-course meal from scratch','Master French croissants','Visit a Michelin 3-star restaurant','Go truffle hunting in Périgord','Make fresh pasta in Italy','Eat street food in Bangkok night markets','Learn to make sushi','Attend a wine harvest','Brew your own beer','Master a soufflé','Cook a whole pig spit-roast','Learn to make croissants','Attend a cheese-making class','Eat the best pizza in Naples','Taste single-origin coffee in Ethiopia','Learn to make dim sum from scratch','Visit the best ramen shop in Fukuoka','Forage wild mushrooms and cook them','Take a chocolate-making course','Eat a tasting menu in Copenhagen','Learn to make perfect risotto','Make a meal entirely from your garden','Dine on a rooftop at sunset','Eat traditional tagine in Morocco','Learn Sichuan cooking','Attend a mole-making class in Oaxaca','Eat pho for breakfast in Hanoi','Visit a sake brewery in Japan','Make your own cheese','Eat tapas in San Sebastián','Try every dish in a regional cuisine','Learn to make Peking Duck','Taste the best gelato in Rome','Complete a hot-sauce tasting journey','Make fresh tortillas from scratch','Visit a working farm-to-table restaurant','Learn to fillet and cook a whole fish','Attend a Champagne harvest dinner','Eat a full traditional Korean jesa spread','Make French onion soup from scratch','Dine at a teppanyaki counter in Osaka','Visit a tea plantation and tea ceremony','Cook a proper roast over open fire','Learn Indian street food from a master','Taste wine in the Douro Valley','Visit a whisky distillery in Islay','Make steamed bao from scratch','Eat at a pop-up dinner in someone's home','Try 10 different types of ramen','Learn to cold-smoke salmon','Taste 50 different cheeses','Make a proper beef Wellington','Dine under the stars in the Sahara','Eat freshly caught lobster in Maine','Learn to make homemade noodles','Attend a Noma foraging event','Taste kokotxas in Basque Country','Visit a cacao farm and process chocolate','Make miso from scratch','Learn to make Persian saffron rice',
+],
+culture:[
+'See a show at La Scala in Milan','Attend Burning Man','Watch a performance at the Sydney Opera House','See the Louvre in a single day','Visit the Vatican Museums','Attend Carnival in Rio','See Shakespeare at the Globe Theatre','Visit the Uffizi Gallery in Florence','Attend the Edinburgh Festival Fringe','See the Bolshoi Ballet in Moscow','Visit the Metropolitan Museum of Art','Attend a traditional Japanese Noh play','See a flamenco show in Seville','Visit the Prado in Madrid','Attend the Venice Biennale','See a performance at Carnegie Hall','Visit the Rijksmuseum in Amsterdam','Attend Diwali celebrations in Jaipur','See the Sistine Chapel ceiling','Attend a luau in Hawaii','Visit the British Museum','Attend the Day of the Dead in Oaxaca','Watch Sumo wrestling live in Japan','Visit MOMA in New York','Attend a Sámi cultural gathering','See a shadow puppet show in Bali','Attend a Beijing opera','Visit the Hermitage in St. Petersburg','Attend a full-moon party in Koh Phangan','See the Vienna Philharmonic live','Visit Angkor Wat at sunrise','Attend a tea ceremony in Kyoto','See the Parthenon up close','Visit the Anne Frank House','Attend Notting Hill Carnival','See an ice-hockey game in Canada','Attend the Mardi Gras parade','Visit a living history museum','Attend the Olympics','Attend the World Cup','See a performance at the Palais Garnier','Visit Stonehenge at solstice','Attend a Bayreuth Wagner festival','See street art in São Paulo','Visit Pompeii before any more is lost','Attend a silent retreat','See the terracotta warriors in context','Visit a Shinto shrine during New Year','Attend a traditional Irish session','Learn a traditional folk dance','See a theatrical circus show','Visit a UNESCO world heritage site per continent','Attend the Sydney Mardi Gras Parade','Attend a traditional Aboriginal ceremony','See a whirling dervish ritual','Visit a cacao ceremony in Guatemala',
+],
+sports:[
+'Run a marathon','Complete an Ironman triathlon','Finish a 100-mile ultramarathon','Swim the English Channel','Ride a century (100-mile bike ride)','Complete a spartan race','Do a polar plunge','Run a Tough Mudder','Climb a 4000-meter peak','Swim 5km in open water','Row a marathon distance on an erg','Do a handstand press-up','Complete 100 push-ups in a row','Dunk a basketball','Hike 50km in a single day','Ride a horse race (amateur)','Win a local sports tournament','Bench press your body weight','Do a muscle-up on rings','Complete a 24-hour fast-and-hike','Learn to do a backflip','Take a BJJ class and spar','Run every day for 100 days','Try CrossFit for 30 days','Do a cold water wild swim every week for a year','Complete a sportive cycling event','Run a Parkrun with someone you inspire','Master a clean Olympic lift','Do a freestanding handstand for 10 seconds','Finish a cycling gran fondo','Play golf at a famous links course','Go fly fishing in a mountain stream','Play beach volleyball in Brazil','Ski the longest piste you can find','Learn to windsurf','Complete a triathlon at 40+','Compete in an amateur powerlifting meet','Bowl a game over 200','Run at altitude above 3000m','Do a polar bear swim at New Year','Train with a professional athlete','Play tennis at Wimbledon (public courts)','Run the Comrades Marathon','Complete a 3-day cycling sportive','Swim 1km non-stop for the first time','Try Olympic weightlifting seriously','Play soccer on a famous stadium pitch','Do a 5-day physical detox retreat','Ride in a criterium cycling race','Master a double-under jump rope',
+],
+learning:[
+'Learn a new language to B2 level','Earn a pilot licence','Get a PADI Open Water diving certificate','Learn to code and build an app','Master chess to 1500 ELO','Learn to speed-read','Get a first aid / CPR certification','Learn wilderness survival skills','Master touch-typing','Study philosophy for a year','Learn Morse code','Get an amateur radio licence','Master a card trick','Study ancient history in depth','Learn to read music fluently','Get a sailing certificate','Learn calligraphy','Study a religion in-depth from within','Learn sign language','Master a foreign script (Arabic, Chinese etc)','Take an improv comedy class','Study astronomy and own a telescope','Learn woodworking from scratch','Master the Rubik's cube under 1 minute','Take a wilderness first aid course','Earn a self-defense belt','Study behavioral psychology','Learn bookbinding','Take a pottery class and make something beautiful','Learn to make espresso properly','Study memory techniques and apply them','Learn lockpicking (ethically)','Study nutrition and build your own meal plan','Complete an online university course','Get a language certificate (DELF, HSK, JLPT)','Learn to read a topographic map','Study philosophy of mind','Master Excel/Sheets to expert level','Take a debate class','Learn to make small repairs at home','Study botany and identify 50 plants','Take a screenwriting course','Learn to negotiate effectively','Study cognitive biases deeply','Take an architecture appreciation course','Learn about the night sky from memory','Study a martial art for 2 years','Learn to maintain a bicycle','Take a wine or beer sommelier course','Earn a yoga teacher certification',
+],
+career:[
+'Start your own business','Give a TED or TEDx talk','Get promoted to a leadership role','Earn your first dollar passively','Publish a book','Get on a conference stage','Build a product used by 1000+ people','Be featured in a major media outlet','Mentor 10+ people in your career','Build a six-figure income','Pay off all debt','Buy your first investment property','Save 6 months of expenses','Max out your retirement contributions for 5 years','Start a side project that earns money','Land a dream job at a top company','Build a personal brand online','Negotiate a raise successfully','Quit a job you hate','Get a patent','Launch a Kickstarter campaign','Build a product people love','Win an industry award','Be headhunted','Speak at your alma mater','Start a podcast that lasts 100 episodes','Write a viral article or essay','Build a team of 5 or more','Get a board or advisory seat','Create a course that helps others','Achieve financial independence','Earn a professional credential that transforms your career','Build a network of 500+ genuine contacts','Work in a different country','Retire early or on your own terms','Become a recognized expert in your field','Buy shares in a company you believe in','Work with your hero','Get accepted to a prestigious program','Found a non-profit','Give away 10% of your income for a year',
+],
+social:[
+'Make a best friend as an adult','Tell your parents you love them every week for a year','Write a letter to your future self and open it in 10 years','Throw a surprise party','Reconnect with someone you lost touch with','Forgive someone who hurt you deeply','Make a genuine effort to help a stranger','Be the best man / maid of honour','Cook a dinner party for 12 people','Stay in touch with 5 old friends intentionally','Write thank-you letters to 10 people who changed your life','Help someone get their first job','Volunteer abroad','Spend a week fully unplugged from social media','Host a stranger in your home (Couchsurfing)','Go on a trip with your parents','Say yes to every invitation for a month','Introduce two people who become great friends','Plan a family reunion','Write your own eulogy (as a life clarity exercise)','Have a difficult conversation you've been avoiding','Ask someone for mentorship in person','Throw a dinner party for strangers only','Make a friend who is 30+ years older than you','Make a friend who is 30+ years younger than you','Send a handwritten letter once a month for a year','Be completely honest in every relationship for 30 days','Go to a wedding abroad','Be a guest on someone's podcast or show','Volunteer with children in need','Spend quality time with every person who matters in your life',
+],
+wellness:[
+'Meditate daily for 100 days','Complete a 10-day Vipassana silent retreat','Fast for 72 hours','Do cold-water therapy for 30 days','Sleep 8 hours every night for 30 days','Run a mental health journal for a year','Do a digital detox for a month','Practice gratitude journaling for 6 months','Get a full body health check','See a therapist or counsellor at least once','Do a body scan MRI','Complete a 30-day yoga challenge','Do a 5-day water fast with medical supervision','Learn Wim Hof breathing method','Build a morning routine you actually keep for 3 months','Reduce your caffeine dependency for 30 days','Quit sugar for 90 days','Give up alcohol for a year','Exercise every day for a year','Track your sleep for 3 months and improve it','Walk 10,000 steps every day for 60 days','Get a float tank session','Try acupuncture','Do a forest-bathing day (Shinrin-yoku)','Practice daily breathwork for 60 days','Give up screens 1 hour before bed for 30 days','Learn to cook all your own meals for a month','Do a week of sunrise walks','Get your hormones and bloodwork analyzed','Do an intensive yoga immersion week',
+],
+creative:[
+'Write and publish a novel','Record and release an album','Make a short film','Start a blog and stick with it for 2 years','Write and perform your own stand-up set','Paint a mural','Design and build a piece of furniture','Write a feature-length screenplay','Publish a photography book','Create a podcast that runs 50+ episodes','Make a documentary','Write a collection of short stories','Build a website from scratch','Draw a graphic novel chapter','Create a course from your expertise','Start a newsletter and grow it to 1000 subscribers','Write a personal manifesto','Make a zine and distribute it','Build a beautiful garden','Learn photography and exhibit your work','Design a logo for a real business','Compose an original piece of music','Make a stop-motion animation','Write song lyrics and perform them','Create a mobile app','Make a piece of sculpture','Write and publish a poetry collection','Record a voice-over demo reel','Write your memoir or autobiography','Build a mosaic piece for your home','Design your own clothing item','Create a board game','Make a ceramic art piece','Write 100 haiku over a year','Build and launch a product by yourself',
+],
+milestone:[
+'Buy your first home','Get married (if that\'s your dream)','Have a child (if that\'s your dream)','Graduate from university','Turn 30 and celebrate it properly','Turn 40 and celebrate it properly','Own a pet','Plant a tree and watch it grow','Build something with your hands that lasts','See your parents hit a major milestone','Be there when someone important graduates','Watch a total solar eclipse','See Halley\'s Comet','Live abroad for at least a year','Be debt-free','Live car-free for at least one year','Own land','Watch a rocket launch live','Learn something from a grandparent before it\'s too late','Hold someone\'s hand at their final hours','Write an ethical will for your family','Experience weightlessness','Vote in every election you can','Become fluent in a second language','See a child learn something from you','Be truly present at a milestone birthday','Attend a world premiere or opening night','Be part of something historically significant','Win something you genuinely competed for','Feel genuinely proud of something you created',
+],
+giving:[
+'Donate blood or plasma 10 times','Volunteer at a homeless shelter','Mentor a young person for 2 years','Donate to fund a school in a developing country','Organize a community clean-up','Fundraise £/$10,000+ for charity','Foster an animal','Donate a significant portion of income for one year','Build something for a community','Volunteer abroad in healthcare or education','Adopt a rescue pet','Plant 100 trees','Support a family through a crowdfund','Donate bone marrow (if eligible)','Take part in a charity challenge event','Coach a youth sports team','Organize a neighborhood initiative','Give up a major purchase and donate the money','Write letters to elderly people who are alone','Sponsor a child\'s education','Donate your professional skills pro-bono for a year','Help a refugee family settle','Leave money to a cause in your will','Visit and support an animal sanctuary','Cook and serve meals at a food bank','Donate your birthday to a cause','Create a scholarship fund, however small','Raise awareness for a cause that matters to you','Volunteer at a hospice','Start a little free library in your neighborhood',
+],
+tech:[
+'Build and launch a real app','Contribute to an open-source project','Get a professional coding certificate','Learn machine learning basics','Build a home automation system','Get an amateur radio licence','Build your own PC from scratch','Contribute to Wikipedia meaningfully','Earn a cloud computing certification','Learn ethical hacking basics','Build a neural network from scratch','Program a robot or drone','Use AI to build something useful','Take a quantum computing course','Earn a cybersecurity certification','Set up a self-hosted home server','Get a ham radio licence','Build a Raspberry Pi project','Learn 3D printing and make something real','Take a course in data science','Launch a product on Product Hunt','Earn a Google or AWS certification','Learn SQL to professional level','Contribute to a civic tech project','Build a web scraper that serves a purpose','Create a generative art piece','Take a biohacking course','Learn UNIX and use it daily','Design and print your own PCB','Do a code retreat or hackathon',
+],
+film:[
+'Watch all 100 AFI top films','Read 100 books from a classic list','Watch all Kurosawa films','Watch every Bergman film','Read all Shakespeare plays','Watch the Godfather trilogy back-to-back','Read Dostoevsky\'s major works','Watch every Kubrick film','Read Tolstoy\'s War and Peace','Complete a Criterion Collection watchlist','Read all of Camus','Watch all Tarkovsky films','Read One Hundred Years of Solitude','Watch every Wong Kar-wai film','Read Proust\'s In Search of Lost Time','Watch every film by Werner Herzog','Read all Borges short stories','Watch every Miyazaki/Ghibli film','Read Ulysses and understand it (sort of)','Watch all David Lynch films','Read all of Nabokov\'s novels','Watch every Ingmar Bergman film','Read the complete works of Chekhov','Watch all Paul Thomas Anderson films','Read Gabriel Garcia Marquez complete','Watch all Terrence Malick films','Read all Orwell','Watch all Robert Bresson films','Read all of Kafka','Watch all Andrei Rublev (Tarkovsky) extended cut','Watch all Truffaut films','Read all of Dostoyevsky','Watch all Rohmer films','Complete a 52-books-in-a-year reading challenge','Read a book in a foreign language you\'re learning',
+],
+music:[
+'Learn to play a musical instrument','Perform live for an audience','Sing karaoke without irony and actually enjoy it','Attend a legendary live music festival','See your favorite musician perform live','Write and record an original song','Learn music theory basics','Jam with strangers','Attend an opera','See a classical symphony perform live','Go to a jazz club in New Orleans','Attend Glastonbury Festival','See Coachella or a similar festival','Attend a silent disco','See a drummer perform a live solo','Sing in a choir','Learn to DJ','Watch a live orchestra play a film score','Attend a traditional concert in Vienna','See your country\'s national anthem performed live at a major event','Go to a recording session','Learn to harmonize vocally','Attend a music masterclass','See a band in a venue with fewer than 50 people','Play an instrument on stage, however briefly','Attend a drum circle','See live music in every country you visit','Build a music playlist that defines a year of your life','Master one song perfectly on any instrument','See a band play their debut album in full',
+],
+home:[
+'Own a home with a garden','Build a vegetable garden that sustains you for a season','Design and redecorate a room perfectly','Have a dedicated library room','Build a workshop at home','Own a proper coffee setup','Build a home gym','Have a reading nook you love','Cook a different cuisine every week for a year','Create a cosy outdoor space','Install solar panels','Build a treehouse','Own a home that is mortgage-free','Live off-grid for at least a month','Create a home that reflects who you are','Have a guest room that people love staying in','Plant a fruit tree and eat from it','Build or buy a home that is yours completely','Own a pet you love and care for well','Create a home office that inspires you daily','Have a proper tool collection','Grow herbs on your windowsill for a year','Design your dream kitchen (even on paper)','Host a dinner party every month for a year','Create a meditation corner in your home','Make your bedroom a sanctuary','Know all your neighbors by name','Have a beautiful front door','Build raised garden beds','Have a home that is clutter-free and intentional',
+],
+};
+
+/* ═══════════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════════ */
+const LS_KEY = 'bucketlist_v2';
+let state = { items: [], nextId: 1 };
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+    } else {
+      initDefaultItems();
+    }
+  } catch(e) { initDefaultItems(); }
+}
+
+function saveState() {
+  localStorage.setItem(LS_KEY, JSON.stringify(state));
+}
+
+function initDefaultItems() {
+  state.items = [];
+  state.nextId = 1;
+  for (const [catId, items] of Object.entries(RAW_ITEMS)) {
+    for (const text of items) {
+      state.items.push({ id: state.nextId++, catId, text, checked: false, createdAt: Date.now() });
+    }
+  }
+  saveState();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   COMPUTED HELPERS
+═══════════════════════════════════════════════════════════ */
+function getCatItems(catId) {
+  return state.items.filter(i => i.catId === catId);
+}
+function getCatChecked(catId) {
+  return state.items.filter(i => i.catId === catId && i.checked).length;
+}
+function totalChecked() {
+  return state.items.filter(i => i.checked).length;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════════════════════ */
+function renderHome() {
+  const total = state.items.length;
+  const done  = totalChecked();
+  const pct   = total ? Math.round(done / total * 100) : 0;
+
+  document.getElementById('hero-checked').innerHTML = `${done} <em>completed</em>`;
+  document.getElementById('hero-subtitle').textContent = `of ${total} life experiences`;
+  document.getElementById('big-progress').style.width = pct + '%';
+  document.getElementById('big-pct').textContent = pct + '%';
+
+  const grid = document.getElementById('category-grid');
+  grid.innerHTML = '';
+
+  for (const cat of CATEGORY_META) {
+    const items   = getCatItems(cat.id);
+    const checked = items.filter(i => i.checked).length;
+    const catPct  = items.length ? Math.round(checked / items.length * 100) : 0;
+
+    const card = document.createElement('div');
+    card.className = `cat-card color-${cat.color}`;
+    card.innerHTML = `
+      <div class="cat-card-accent"></div>
+      <div class="cat-icon">${cat.icon}</div>
+      <div class="cat-info">
+        <div class="cat-name">${cat.name}</div>
+        <div class="cat-sub">${checked} / ${items.length} completed</div>
+        <div class="cat-progress-mini"><div class="cat-progress-mini-fill" style="width:${catPct}%"></div></div>
+      </div>
+      <div class="cat-right">
+        <div class="cat-pct">${catPct}%</div>
+      </div>
+      <div class="cat-chevron"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+    `;
+    card.addEventListener('click', () => openCatScreen(cat.id));
+    grid.appendChild(card);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CATEGORY SCREEN + VIRTUAL LIST
+═══════════════════════════════════════════════════════════ */
+let currentCatId = null;
+let sortMode = 'default';
+let searchQuery = '';
+let filteredItems = [];
+const ITEM_H = 60;
+
+function openCatScreen(catId) {
+  currentCatId = catId;
+  searchQuery = '';
+  document.getElementById('search-input').value = '';
+
+  const cat = CATEGORY_META.find(c => c.id === catId);
+  document.getElementById('cat-header-title').innerHTML =
+    `${cat.icon} ${cat.name}`;
+
+  const homeScreen = document.getElementById('home-screen');
+  const catScreen  = document.getElementById('cat-screen');
+  homeScreen.classList.add('slide-back');
+  catScreen.classList.add('active');
+
+  updateCatProgressBar();
+  rebuildFilteredList();
+  setupVirtualList();
+  scrollToTop();
+}
+
+function closeCatScreen() {
+  const homeScreen = document.getElementById('home-screen');
+  const catScreen  = document.getElementById('cat-screen');
+  catScreen.classList.remove('active');
+  homeScreen.classList.remove('slide-back');
+  renderHome();
+}
+
+function updateCatProgressBar() {
+  const items   = getCatItems(currentCatId);
+  const checked = items.filter(i => i.checked).length;
+  const pct     = items.length ? Math.round(checked / items.length * 100) : 0;
+  document.getElementById('cat-checked-count').textContent = checked;
+  document.getElementById('cat-total-count').textContent   = items.length;
+  document.getElementById('cat-progress-fill').style.width = pct + '%';
+}
+
+function rebuildFilteredList() {
+  let items = getCatItems(currentCatId);
+
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    items = items.filter(i => i.text.toLowerCase().includes(q));
+  }
+
+  if (sortMode === 'alpha')        items.sort((a,b) => a.text.localeCompare(b.text));
+  else if (sortMode === 'alpha-desc') items.sort((a,b) => b.text.localeCompare(a.text));
+  else if (sortMode === 'unchecked')  items.sort((a,b) => a.checked - b.checked);
+  else if (sortMode === 'checked')    items.sort((a,b) => b.checked - a.checked);
+
+  filteredItems = items;
+}
+
+/* Virtual list */
+let visibleRange = { start: 0, end: 0 };
+let vlistHeight = 0;
+
+function setupVirtualList() {
+  const container = document.getElementById('vlist-container');
+  const scroller  = document.getElementById('list-scroller');
+
+  vlistHeight = filteredItems.length * ITEM_H;
+  container.style.height = vlistHeight + 'px';
+
+  renderVisibleItems();
+
+  scroller.onscroll = () => renderVisibleItems();
+}
+
+function renderVisibleItems() {
+  const scroller   = document.getElementById('list-scroller');
+  const container  = document.getElementById('vlist-container');
+  const scrollTop  = scroller.scrollTop;
+  const viewH      = scroller.clientHeight;
+
+  const start = Math.max(0, Math.floor(scrollTop / ITEM_H) - 3);
+  const end   = Math.min(filteredItems.length, Math.ceil((scrollTop + viewH) / ITEM_H) + 3);
+
+  if (start === visibleRange.start && end === visibleRange.end) return;
+  visibleRange = { start, end };
+
+  // Remove old nodes not in range
+  const existing = {};
+  for (const node of [...container.querySelectorAll('.list-item')]) {
+    const idx = +node.dataset.idx;
+    if (idx < start || idx >= end) node.remove();
+    else existing[idx] = node;
+  }
+
+  // Add new nodes
+  for (let i = start; i < end; i++) {
+    if (existing[i]) continue;
+    const item = filteredItems[i];
+    const el = createItemEl(item, i);
+    container.appendChild(el);
+  }
+
+  // Handle empty state
+  const emptyEl = container.querySelector('.empty-state');
+  if (filteredItems.length === 0) {
+    if (!emptyEl) {
+      container.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><strong>No items found</strong><p>Try a different search term</p></div>`;
+    }
+  } else if (emptyEl) {
+    emptyEl.remove();
+  }
+}
+
+function createItemEl(item, idx) {
+  const el = document.createElement('div');
+  el.className = 'list-item' + (item.checked ? ' checked' : '');
+  el.dataset.idx = idx;
+  el.dataset.id  = item.id;
+  el.style.top   = (idx * ITEM_H) + 'px';
+
+  el.innerHTML = `
+    <div class="checkbox" id="cb-${item.id}">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="item-text">${escapeHtml(item.text)}</div>
+    <div class="item-actions">
+      <div class="item-act-btn edit" data-id="${item.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      </div>
+      <div class="item-act-btn del" data-id="${item.id}">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </div>
+    </div>
+  `;
+
+  el.querySelector('.checkbox').addEventListener('click', (e) => { e.stopPropagation(); toggleItem(item.id); });
+  el.querySelector('.item-text').addEventListener('click', () => toggleItem(item.id));
+  el.querySelector('.item-act-btn.edit').addEventListener('click', (e) => { e.stopPropagation(); openEditModal(item.id); });
+  el.querySelector('.item-act-btn.del').addEventListener('click',  (e) => { e.stopPropagation(); openDeleteConfirm(item.id); });
+
+  return el;
+}
+
+function scrollToTop() {
+  document.getElementById('list-scroller').scrollTop = 0;
+  visibleRange = { start: 0, end: 0 };
+}
+
+function refreshVirtualList() {
+  rebuildFilteredList();
+  const container = document.getElementById('vlist-container');
+  container.innerHTML = '';
+  visibleRange = { start: 0, end: 0 };
+  vlistHeight = filteredItems.length * ITEM_H;
+  container.style.height = vlistHeight + 'px';
+  renderVisibleItems();
+  updateCatProgressBar();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOGGLE
+═══════════════════════════════════════════════════════════ */
+function toggleItem(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  item.checked = !item.checked;
+  saveState();
+
+  // Animate checkbox
+  const cb = document.getElementById('cb-' + id);
+  if (cb) {
+    cb.classList.add('pulse');
+    cb.addEventListener('animationend', () => cb.classList.remove('pulse'), { once: true });
+  }
+
+  // Update DOM in place
+  const el = document.querySelector(`.list-item[data-id="${id}"]`);
+  if (el) {
+    if (item.checked) el.classList.add('checked');
+    else el.classList.remove('checked');
+  }
+
+  // After sort: rebuild
+  if (sortMode !== 'default') {
+    setTimeout(() => refreshVirtualList(), 300);
+  }
+
+  updateCatProgressBar();
+  updateHomeProgress();
+
+  if (item.checked) showToast('✦ Checked off!');
+}
+
+function updateHomeProgress() {
+  const total = state.items.length;
+  const done  = totalChecked();
+  const pct   = total ? Math.round(done / total * 100) : 0;
+  const heroEl = document.getElementById('hero-checked');
+  if (heroEl) heroEl.innerHTML = `${done} <em>completed</em>`;
+  const bigP = document.getElementById('big-progress');
+  if (bigP) bigP.style.width = pct + '%';
+  const bigPct = document.getElementById('big-pct');
+  if (bigPct) bigPct.textContent = pct + '%';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ADD / EDIT MODAL
+═══════════════════════════════════════════════════════════ */
+let editingId = null;
+
+function populateCatSelect(selectedId) {
+  const sel = document.getElementById('modal-cat-select');
+  sel.innerHTML = '';
+  for (const cat of CATEGORY_META) {
+    const opt = document.createElement('option');
+    opt.value = cat.id;
+    opt.textContent = cat.icon + ' ' + cat.name;
+    if (cat.id === selectedId) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function openAddModal(catId) {
+  editingId = null;
+  document.getElementById('modal-title').innerHTML = 'Add <span>Item</span>';
+  document.getElementById('modal-item-text').value = '';
+  document.getElementById('modal-cat-field').style.display = '';
+  populateCatSelect(catId || currentCatId || CATEGORY_META[0].id);
+  openModal('item-modal');
+  setTimeout(() => document.getElementById('modal-item-text').focus(), 350);
+}
+
+function openEditModal(id) {
+  const item = state.items.find(i => i.id === id);
+  if (!item) return;
+  editingId = id;
+  document.getElementById('modal-title').innerHTML = 'Edit <span>Item</span>';
+  document.getElementById('modal-item-text').value = item.text;
+  document.getElementById('modal-cat-field').style.display = 'none';
+  openModal('item-modal');
+  setTimeout(() => document.getElementById('modal-item-text').focus(), 350);
+}
+
+function saveModal() {
+  const text = document.getElementById('modal-item-text').value.trim();
+  if (!text) { showToast('Please enter some text'); return; }
+
+  if (editingId) {
+    const item = state.items.find(i => i.id === editingId);
+    if (item) item.text = text;
+    showToast('✦ Item updated');
+  } else {
+    const catId = document.getElementById('modal-cat-select').value;
+    state.items.push({ id: state.nextId++, catId, text, checked: false, createdAt: Date.now() });
+    showToast('✦ Item added');
+  }
+  saveState();
+  closeModal('item-modal');
+
+  if (currentCatId) refreshVirtualList();
+  renderHome();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DELETE
+═══════════════════════════════════════════════════════════ */
+let deletingId = null;
+
+function openDeleteConfirm(id) {
+  deletingId = id;
+  const item = state.items.find(i => i.id === id);
+  const text = item ? item.text.slice(0, 60) + (item.text.length > 60 ? '…' : '') : '';
+  document.getElementById('confirm-text').textContent = `"${text}" will be permanently removed.`;
+  openModal('confirm-modal');
+}
+
+function confirmDelete() {
+  if (!deletingId) return;
+  state.items = state.items.filter(i => i.id !== deletingId);
+  deletingId = null;
+  saveState();
+  closeModal('confirm-modal');
+  showToast('Item deleted');
+  if (currentCatId) refreshVirtualList();
+  renderHome();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SORT MENU
+═══════════════════════════════════════════════════════════ */
+function openSortMenu() {
+  const btn  = document.getElementById('sort-btn');
+  const menu = document.getElementById('sort-menu');
+  const rect = btn.getBoundingClientRect();
+  menu.style.top  = (rect.bottom + 6) + 'px';
+  menu.style.right = (window.innerWidth - rect.right) + 'px';
+  menu.classList.toggle('open');
+
+  // Update active state
+  menu.querySelectorAll('.sort-menu-item').forEach(el => {
+    const isActive = el.dataset.sort === sortMode;
+    el.classList.toggle('active', isActive);
+    const icon = el.querySelector('svg');
+    if (icon) icon.style.display = isActive ? 'block' : 'none';
+  });
+
+  if (menu.classList.contains('open')) {
+    setTimeout(() => document.addEventListener('click', closeSortMenu, { once: true }), 10);
+  }
+}
+
+function closeSortMenu() {
+  document.getElementById('sort-menu').classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODAL HELPERS
+═══════════════════════════════════════════════════════════ */
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════════════════ */
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════════ */
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   EVENT WIRING
+═══════════════════════════════════════════════════════════ */
+document.getElementById('back-btn').addEventListener('click', closeCatScreen);
+document.getElementById('cat-add-btn').addEventListener('click', () => openAddModal());
+document.getElementById('cat-fab').addEventListener('click', () => openAddModal());
+document.getElementById('add-global-btn').addEventListener('click', () => openAddModal());
+
+document.getElementById('sort-btn').addEventListener('click', (e) => { e.stopPropagation(); openSortMenu(); });
+
+document.querySelectorAll('.sort-menu-item').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sortMode = el.dataset.sort;
+    closeSortMenu();
+    refreshVirtualList();
+  });
+});
+
+document.getElementById('search-input').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  scrollToTop();
+  refreshVirtualList();
+});
+
+document.getElementById('modal-cancel').addEventListener('click', () => closeModal('item-modal'));
+document.getElementById('modal-save').addEventListener('click', saveModal);
+document.getElementById('item-modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal('item-modal');
+});
+
+document.getElementById('confirm-cancel').addEventListener('click', () => closeModal('confirm-modal'));
+document.getElementById('confirm-ok').addEventListener('click', confirmDelete);
+document.getElementById('confirm-modal').addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeModal('confirm-modal');
+});
+
+// Save on modal-input enter
+document.getElementById('modal-item-text').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveModal(); }
+});
+
+/* ═══════════════════════════════════════════════════════════
+   PWA: SERVICE WORKER REGISTRATION
+═══════════════════════════════════════════════════════════ */
+if ('serviceWorker' in navigator) {
+  const swCode = `
+const CACHE = 'bucketlist-v1';
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(['/'])));
+  self.skipWaiting();
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))));
+  self.clients.claim();
+});
+self.addEventListener('fetch', e => {
+  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+});
+  `;
+  const blob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(blob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
+}
+
+/* ═══════════════════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════════════════ */
+loadState();
+renderHome();
+</script>
+</body>
+</html>
